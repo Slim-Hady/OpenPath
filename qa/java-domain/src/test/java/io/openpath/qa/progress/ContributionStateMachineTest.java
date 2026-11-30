@@ -37,7 +37,7 @@ class ContributionStateMachineTest {
   @ParameterizedTest(name = "{0} -> {1}")
   @MethodSource("everyStatusPair")
   @DisplayName("every edge in the 4x4 transition matrix is allowed or rejected")
-  void everyEdgeIsCovered(ContributionStatus from, ContributionStatus to) {
+  void tc01EveryEdgeIsCovered(ContributionStatus from, ContributionStatus to) {
     Contribution contribution = contributionIn(from);
     boolean expectedChange = from != to && from.canTransitionTo(to);
 
@@ -60,7 +60,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("selection creates the contribution in IN_PROGRESS and records the first event")
-  void selectionStartsInProgress() {
+  void tc02SelectionStartsInProgress() {
     Contribution contribution = inProgress();
 
     assertEquals(CONTRIBUTION_ID, contribution.id());
@@ -74,7 +74,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("attaching a pull request moves IN_PROGRESS to PR_OPEN and stores the URL")
-  void attachPullRequestMovesToPrOpen() {
+  void tc04AttachPullRequestMovesToPrOpen() {
     Contribution contribution = inProgress();
 
     assertTrue(contribution.attachPullRequest(PR_URL, TransitionSource.MANUAL, NOW));
@@ -87,7 +87,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("a non-GitHub URL is rejected before the state changes")
-  void invalidPullRequestUrlLeavesStateUntouched() {
+  void tc04InvalidPullRequestUrlLeavesStateUntouched() {
     Contribution contribution = inProgress();
 
     assertThrows(
@@ -103,7 +103,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("PR Open -> IN_PROGRESS is the review-changes edge")
-  void requestChangesReturnsToInProgress() {
+  void tc07RequestChangesReturnsToInProgress() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
 
     assertTrue(contribution.requestChanges(TransitionSource.GITHUB_SYNC, NOW));
@@ -115,7 +115,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("pause and resume are the two PAUSED edges")
-  void pauseAndResume() {
+  void tc06PauseAndResume() {
     Contribution contribution = inProgress();
 
     assertTrue(contribution.pause(TransitionSource.MANUAL, NOW));
@@ -127,7 +127,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("MERGED is terminal: every non-merged target is rejected")
-  void mergedIsTerminal() {
+  void tc09MergedIsTerminal() {
     Contribution contribution = contributionIn(ContributionStatus.MERGED);
 
     for (ContributionStatus target : ContributionStatus.values()) {
@@ -146,7 +146,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("a same-column drop is a no-op, not a new event")
-  void sameStatusIsNoOp() {
+  void tc10SameStatusIsNoOp() {
     Contribution contribution = inProgress();
     int eventsBefore = contribution.events().size();
 
@@ -157,7 +157,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("an open PR snapshot moves IN_PROGRESS to PR_OPEN")
-  void openSnapshotMovesToPrOpen() {
+  void tc11OpenSnapshotMovesToPrOpen() {
     Contribution contribution = inProgress();
 
     assertTrue(contribution.applyPullRequest(ObjectDiagramFixture.openPullRequest(), NOW));
@@ -168,7 +168,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("an already-open PR is a no-op")
-  void openSnapshotOnPrOpenIsNoOp() {
+  void tc11OpenSnapshotOnPrOpenIsNoOp() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
     int eventsBefore = contribution.events().size();
 
@@ -179,7 +179,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("a merged PR snapshot moves PR_OPEN to MERGED")
-  void mergedSnapshotClosesTheContribution() {
+  void tc08MergedSnapshotClosesTheContribution() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
 
     assertTrue(contribution.applyPullRequest(ObjectDiagramFixture.mergedPullRequest(), NOW));
@@ -190,7 +190,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("a changes-requested PR snapshot moves PR_OPEN back to IN_PROGRESS")
-  void changesRequestedSnapshotMovesBack() {
+  void tc11ChangesRequestedSnapshotMovesBack() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
 
     assertTrue(
@@ -201,7 +201,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("an open PR cannot revive a paused contribution")
-  void openSnapshotOnPausedIsRejected() {
+  void tc11OpenSnapshotOnPausedIsRejected() {
     Contribution contribution = contributionIn(ContributionStatus.PAUSED);
 
     assertThrows(
@@ -214,7 +214,7 @@ class ContributionStateMachineTest {
 
   @Test
   @DisplayName("a merged contribution ignores a later changes-requested snapshot")
-  void mergedContributionRejectsChangesRequested() {
+  void tc11MergedContributionRejectsChangesRequested() {
     Contribution contribution = contributionIn(ContributionStatus.MERGED);
 
     assertThrows(

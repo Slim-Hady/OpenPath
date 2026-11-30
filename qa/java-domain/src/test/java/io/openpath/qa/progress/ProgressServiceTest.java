@@ -63,7 +63,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("select: reads the issue, saves IN_PROGRESS, notifies; no badge yet")
-  void selectSavesAndNotifies() {
+  void tc02SelectSavesAndNotifies() {
     when(issueCatalog.findIssue(ISSUE_ID)).thenReturn(Optional.of(ISSUE));
     when(contributions.findActiveByDeveloper(DEVELOPER_ID)).thenReturn(Optional.empty());
 
@@ -86,7 +86,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("select: a closed issue is rejected before any write or notification")
-  void selectRejectsClosedIssue() {
+  void tc03SelectRejectsClosedIssue() {
     when(issueCatalog.findIssue(ISSUE_ID))
         .thenReturn(Optional.of(ObjectDiagramFixture.CLOSED_ISSUE));
 
@@ -98,7 +98,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("select: an unknown issue is rejected")
-  void selectRejectsUnknownIssue() {
+  void tc03SelectRejectsUnknownIssue() {
     when(issueCatalog.findIssue(ISSUE_ID)).thenReturn(Optional.empty());
 
     assertThrows(IssueNotFoundException.class, () -> service.select(DEVELOPER_ID, ISSUE_ID));
@@ -109,7 +109,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("select: a developer can hold only one active contribution")
-  void selectRejectsSecondActiveContribution() {
+  void tc03SelectRejectsSecondActiveContribution() {
     when(issueCatalog.findIssue(ISSUE_ID)).thenReturn(Optional.of(ISSUE));
     when(contributions.findActiveByDeveloper(DEVELOPER_ID))
         .thenReturn(Optional.of(inProgress()));
@@ -123,7 +123,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("attachPullRequest: saves, notifies PR_OPEN and enqueues the badge")
-  void attachPullRequestNotifiesAndAwardsBadge() {
+  void tc04AttachPullRequestNotifiesAndAwardsBadge() {
     Contribution contribution = inProgress();
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -144,7 +144,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("attachPullRequest: a non-GitHub URL is rejected before persistence")
-  void attachPullRequestRejectsInvalidUrl() {
+  void tc04AttachPullRequestRejectsInvalidUrl() {
     Contribution contribution = inProgress();
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -158,7 +158,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("attachPullRequest: another developer's contribution is invisible")
-  void attachPullRequestRejectsAnotherDeveloper() {
+  void tc05AttachPullRequestRejectsAnotherDeveloper() {
     when(contributions.findById(CONTRIBUTION_ID))
         .thenReturn(Optional.of(ObjectDiagramFixture.ownedBy(OTHER_DEVELOPER_ID)));
 
@@ -172,7 +172,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("attachPullRequest: an unknown contribution is not found")
-  void attachPullRequestRejectsUnknownContribution() {
+  void tc05AttachPullRequestRejectsUnknownContribution() {
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.empty());
 
     assertThrows(
@@ -185,7 +185,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("sync: a merged GitHub PR saves MERGED, notifies and awards the badge")
-  void syncMergedPullRequest() {
+  void tc08SyncMergedPullRequest() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
     when(pullRequests.fetch(PR_URL)).thenReturn(ObjectDiagramFixture.mergedPullRequest());
@@ -203,7 +203,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("sync: changes requested moves PR_OPEN back to IN_PROGRESS without a badge")
-  void syncChangesRequested() {
+  void tc11SyncChangesRequested() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
     when(pullRequests.fetch(PR_URL))
@@ -220,7 +220,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("sync: an open PR on a paused contribution is an invalid transition")
-  void syncPausedContributionRejected() {
+  void tc11SyncPausedContributionRejected() {
     Contribution contribution = ObjectDiagramFixture.pausedWithPullRequest();
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
     when(pullRequests.fetch(PR_URL)).thenReturn(ObjectDiagramFixture.openPullRequest());
@@ -235,7 +235,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("sync: a contribution without a PR URL cannot ask GitHub for a snapshot")
-  void syncRequiresPullRequestUrl() {
+  void tc12SyncRequiresPullRequestUrl() {
     Contribution contribution = ObjectDiagramFixture.prOpenWithoutUrl();
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -250,7 +250,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("pause: IN_PROGRESS -> PAUSED, notify, no badge")
-  void pauseContribution() {
+  void tc06PauseContribution() {
     Contribution contribution = inProgress();
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -265,7 +265,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("resume: PAUSED -> IN_PROGRESS, notify, no badge")
-  void resumeContribution() {
+  void tc06ResumeContribution() {
     Contribution contribution = contributionIn(ContributionStatus.PAUSED);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -280,7 +280,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("requestChanges: PR_OPEN -> IN_PROGRESS, notify, no badge")
-  void requestChanges() {
+  void tc07RequestChanges() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -295,7 +295,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("markMerged: the manual override IN_PROGRESS -> MERGED is allowed")
-  void markMergedManually() {
+  void tc08MarkMergedManually() {
     Contribution contribution = inProgress();
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -311,7 +311,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("markMerged: a merged contribution cannot move backwards")
-  void mergedCannotMoveBackwards() {
+  void tc09MergedCannotMoveBackwards() {
     Contribution contribution = contributionIn(ContributionStatus.MERGED);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -327,7 +327,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("a same-column drop does not write, notify or badge")
-  void sameColumnDropIsNoOp() {
+  void tc10SameColumnDropIsNoOp() {
     Contribution contribution = contributionIn(ContributionStatus.PAUSED);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
 
@@ -340,7 +340,7 @@ class ProgressServiceTest {
 
   @Test
   @DisplayName("sync: an already-open PR is a no-op")
-  void syncOpenPrOnPrOpenIsNoOp() {
+  void tc11SyncOpenPrOnPrOpenIsNoOp() {
     Contribution contribution = contributionIn(ContributionStatus.PR_OPEN);
     when(contributions.findById(CONTRIBUTION_ID)).thenReturn(Optional.of(contribution));
     when(pullRequests.fetch(PR_URL)).thenReturn(openPullRequest());
